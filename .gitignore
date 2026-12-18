@@ -24,3 +24,8 @@
 !/.github/workflows/ci.yml
 !/docs/ci.yml.example
 !/integrations.mjs
+!/docs/drive.png
+!/docs/exit.png
+!/docs/tickets.png
+!/docs/phone-map.png
+!/docs/phone-drive.png

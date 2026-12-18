@@ -5,6 +5,7 @@ import {
   QueryClientProvider,
   useQuery,
 } from "@tanstack/react-query";
+import Drive from "./Drive";
 import Lenis from "lenis";
 import {
   ArrowUpRight,
@@ -91,6 +92,7 @@ function Garage() {
     refetchInterval: (q) =>
       q.state.error?.message === "Sign in required" ? false : 5000,
   });
+  const [drive, showDrive] = useState(false);
   const [bay, select] = useState(2),
     [plate, set] = useState(""),
     [msg, say] = useState(""),
@@ -193,7 +195,7 @@ function Garage() {
     <main>
       <header>
         <strong>
-          <ParkingSquare color="#151716" size={35} />
+          <ParkingSquare color="#d6ff28" size={35} />
           aislepark
         </strong>
         <nav>
@@ -239,126 +241,153 @@ function Garage() {
         <article>
           <div className="bar">
             <b>Level 01</b>
-            <span>
-              ○ Available　● Parked　
-              <Zap size={14} /> EV
-            </span>
+            <div className="views">
+              <button aria-pressed={!drive} onClick={() => showDrive(false)}>
+                Bay map
+              </button>
+              <button aria-pressed={drive} onClick={() => showDrive(true)}>
+                <Navigation size={15} />
+                Driver view
+              </button>
+            </div>
           </div>
-          <svg
-            viewBox="0 0 720 510"
-            aria-label="Interactive garage plan"
-            className="map"
-          >
-            <path
-              d="M25 35H695V475H25V175M25 120V35"
-              stroke="#525754"
-              strokeWidth="5"
-              fill="none"
-            />
-            <path
-              d="M32 148H675M72 365H675M72 148V365"
-              stroke="#666b68"
-              strokeDasharray="12 10"
-              fill="none"
-              strokeWidth="2"
-            />
-            <path
-              className="route"
-              d={`M5 148 H72 V${y} H${x} V${[87, 207, 305, 425][Math.floor((bay - 1) / 6)]}`}
-              fill="none"
-              stroke="#c6ff54"
-              strokeWidth="5"
-              strokeLinejoin="round"
-            />
-            <text x="34" y="106" fill="white" fontSize="13">
-              IN →
-            </text>
-            {Array.from({ length: 24 }, (_, j) => {
-              const i = j + 1,
-                occupied = active.some((t) => t.bay === i);
-              return (
-                <g
-                  key={i}
-                  role="button"
-                  aria-label={label(i) + (occupied ? " parked" : " available")}
-                  aria-pressed={i === bay}
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (["Enter", " "].includes(e.key)) {
-                      e.preventDefault();
+          {drive ? (
+            <Drive name={label(bay)} bay={bay} />
+          ) : (
+            <svg
+              viewBox="0 0 720 510"
+              aria-label="Interactive garage plan"
+              className="map"
+            >
+              <defs>
+                <pattern
+                  id="stripes"
+                  patternUnits="userSpaceOnUse"
+                  width="17"
+                  height="17"
+                  patternTransform="rotate(-42)"
+                >
+                  <rect width="17" height="17" fill="#121916" />
+                  <rect width="7" height="17" fill="#455328" />
+                </pattern>
+              </defs>
+              <path
+                d="M25 35H695V475H25V175M25 120V35"
+                stroke="#525754"
+                strokeWidth="5"
+                fill="none"
+              />
+              <path
+                d="M32 148H675M72 365H675M72 148V365"
+                stroke="#666b68"
+                strokeDasharray="12 10"
+                fill="none"
+                strokeWidth="2"
+              />
+              <path
+                className="route"
+                d={`M5 148 H72 V${y} H${x} V${[87, 207, 305, 425][Math.floor((bay - 1) / 6)]}`}
+                fill="none"
+                stroke="#d6ff28"
+                strokeWidth="5"
+                strokeLinejoin="round"
+              />
+              <text x="34" y="106" fill="white" fontSize="13">
+                IN →
+              </text>
+              {Array.from({ length: 24 }, (_, j) => {
+                const i = j + 1,
+                  occupied = active.some((t) => t.bay === i);
+                return (
+                  <g
+                    key={i}
+                    role="button"
+                    aria-label={
+                      label(i) + (occupied ? " parked" : " available")
+                    }
+                    aria-pressed={i === bay}
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (["Enter", " "].includes(e.key)) {
+                        e.preventDefault();
+                        select(i);
+                        say("");
+                      }
+                    }}
+                    onClick={() => {
                       select(i);
                       say("");
-                    }
-                  }}
-                  onClick={() => {
-                    select(i);
-                    say("");
-                  }}
-                  transform={`translate(${112 + (j % 6) * 88} ${[43, 163, 261, 380][Math.floor(j / 6)]})`}
-                >
-                  <rect
-                    width="76"
-                    height="90"
-                    rx="8"
-                    fill={
-                      i === bay ? "#c6ff54" : occupied ? "#303431" : "#212523"
-                    }
-                    stroke={i === bay ? "#c6ff54" : "#575c58"}
-                    strokeDasharray={occupied ? "" : "5 3"}
-                  />
-                  {occupied ? (
-                    <g transform="translate(16 6)">
-                      <rect
-                        x="-3"
-                        y="14"
-                        width="50"
-                        height="5"
-                        rx="2"
-                        fill="#141615"
-                      />
-                      <rect
-                        width="44"
-                        height="78"
-                        rx="14"
-                        fill={
-                          ["#959e9f", "#e3e3da", "#838b99", "#555f62"][i % 4]
-                        }
-                      />
-                      <path
-                        d="M5 16Q22 9 39 16L35 29H9ZM6 62L10 53H34L38 62Q22 68 6 62M4 22L8 32V50L4 57M40 22L36 32V50L40 57"
-                        fill="#23282a"
-                      />
-                      <path
-                        d="M6 71h8m16 0h8"
-                        stroke="#ff785f"
-                        strokeWidth="3"
-                      />
-                    </g>
-                  ) : (
-                    <text
-                      x="38"
-                      y="51"
-                      textAnchor="middle"
-                      fill={i === bay ? "#151716" : "#ddd"}
-                      fontSize="18"
-                    >
-                      {label(i)}
-                    </text>
-                  )}
-                  {i <= 6 && (
-                    <path
-                      d="M65 6L57 17H63L60 25L70 13H64Z"
-                      fill={i === bay ? "black" : "#c6ff54"}
+                    }}
+                    transform={`translate(${112 + (j % 6) * 88} ${[43, 163, 261, 380][Math.floor(j / 6)]})`}
+                  >
+                    <rect
+                      width="76"
+                      height="90"
+                      rx="8"
+                      fill={
+                        i === bay
+                          ? "#d6ff28"
+                          : occupied
+                            ? "url(#stripes)"
+                            : "#10171b"
+                      }
+                      stroke={i === bay ? "#d6ff28" : "#575c58"}
+                      strokeDasharray={occupied ? "" : "5 3"}
                     />
-                  )}
-                </g>
-              );
-            })}
-          </svg>
+                    {occupied ? (
+                      <g transform="translate(16 6)">
+                        <rect
+                          x="-3"
+                          y="14"
+                          width="50"
+                          height="5"
+                          rx="2"
+                          fill="#141615"
+                        />
+                        <rect
+                          width="44"
+                          height="78"
+                          rx="14"
+                          fill={
+                            ["#959e9f", "#e3e3da", "#838b99", "#555f62"][i % 4]
+                          }
+                        />
+                        <path
+                          d="M5 16Q22 9 39 16L35 29H9ZM6 62L10 53H34L38 62Q22 68 6 62M4 22L8 32V50L4 57M40 22L36 32V50L40 57"
+                          fill="#23282a"
+                        />
+                        <path
+                          d="M6 71h8m16 0h8"
+                          stroke="#ff785f"
+                          strokeWidth="3"
+                        />
+                      </g>
+                    ) : (
+                      <text
+                        x="38"
+                        y="51"
+                        textAnchor="middle"
+                        fill={i === bay ? "#10150c" : "#ddd"}
+                        fontSize="18"
+                      >
+                        {label(i)}
+                      </text>
+                    )}
+                    {i <= 6 && (
+                      <path
+                        d="M65 6L57 17H63L60 25L70 13H64Z"
+                        fill={i === bay ? "black" : "#d6ff28"}
+                      />
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+          )}
           <div className="bar">
             <span>
-              <Navigation size={16} /> Entrance <MoveRight size={16} />{" "}
-              {label(bay)}
+              <Navigation size={16} /> {drive ? "Route preview" : "Entrance"}{" "}
+              <MoveRight size={16} /> {label(bay)}
             </span>
             <span>
               {6 - active.filter((t) => t.bay <= 6).length} EV bays free
@@ -377,7 +406,7 @@ function Garage() {
             <div
               className="dial"
               style={{
-                background: `conic-gradient(#191c19 ${(active.length / 24) * 100}%,#0002 0)`,
+                background: `conic-gradient(#d6ff28 ${(active.length / 24) * 100}%,#ffffff18 0)`,
               }}
             >
               <b>{Math.round((active.length / 24) * 100)}%</b>
@@ -392,6 +421,18 @@ function Garage() {
               {bay <= 6 ? "EV bay · Type 2" : "Standard bay"} ·{" "}
               {ticket ? "Since " + time(ticket.entered) : "Available"}
             </p>
+            <div className="guidance">
+              <Navigation size={19} />
+              <div>
+                <b>
+                  {bay <= 12 ? "First" : "Second"} aisle ·{" "}
+                  {Math.floor((bay - 1) / 6) % 2 === 0 ? "left" : "right"} side
+                </b>
+                <small>
+                  Space {((bay - 1) % 6) + 1} of 6 from the aisle entrance
+                </small>
+              </div>
+            </div>
             <form
               onSubmit={(e) => {
                 e.preventDefault();

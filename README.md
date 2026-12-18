@@ -4,6 +4,27 @@ A single-garage parking console with an optional computer vision input. Trace a 
 
 ![Aislepark showing 10 available spaces and a route to EV bay A02](docs/demo.png)
 
+## Driver view
+
+Select a bay, then switch to **Driver view** to preview the final turn. The illustration shows the aisle side and space number. It does not track the vehicle or use a live camera.
+
+![Driver preview showing a left turn into C06](docs/drive.png)
+
+### Mobile
+
+<p>
+  <img src="docs/phone-map.png" width="38%" alt="Mobile bay map and ticket entry for A02">
+  <img src="docs/phone-drive.png" width="38%" alt="Mobile driver preview for the same EV bay">
+</p>
+
+### Operator screens
+
+| Record an exit | Review ticket history |
+| --- | --- |
+| [![Occupied bay D06 with exit action](docs/exit.png)](docs/exit.png) | [![Ticket history with fees and payment status](docs/tickets.png)](docs/tickets.png) |
+
+All six screenshots show the running app with fictional records. The original interface draws on [Park Smarter](https://dribbble.com/shots/27865855-Park-Smarter-Smart-Car-Parking-Indoor-Navigation-App), [NOVA](https://dribbble.com/shots/27756185-NOVA-Smart-EV-Companion-Dashboard), [AmazingUI](https://dribbble.com/shots/27012903-Automotive-EV-HMI-Design-Car-Cluster-ADAS-by-AmazingUI) and [Nerio](https://dribbble.com/shots/27969549-Nerio-Automotive-HMI-EV-Car-Drive-Display).
+
 ## Run locally
 
 Use Node 24.13 or a newer 24.x release. From a fresh checkout run

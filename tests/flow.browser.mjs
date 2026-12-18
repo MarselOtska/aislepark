@@ -23,6 +23,13 @@ try {
   );
   await page.getByLabel("B01 available").click();
   await page.getByText("B01", { exact: true }).last().waitFor();
+  await page.getByText("Driver view").click();
+  await page.getByRole("img", { name: /Turn right into B01/ }).waitFor();
+  await page.getByText("Bay map").click();
+  assert.equal(
+    await page.getByLabel("B01 available").getAttribute("aria-pressed"),
+    "true",
+  );
   console.log("Browser flow passed");
 } finally {
   await browser.close();
