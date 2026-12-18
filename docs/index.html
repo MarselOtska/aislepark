@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aislepark — Smart parking, from entry to exit</title>
+    <meta
+      name="description"
+      content="Explore Aislepark, an open-source local parking console with indoor bay guidance, plate recognition and automated billing."
+    />
+    <meta
+      property="og:image"
+      content="https://marselotska.github.io/aislepark/drive.png"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        --lime: #d6ff28;
+        --line: #ffffff24;
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 82% 18%, #153d37, transparent 38%), #090e11;
+        color: #f5f8fa;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      main,
+      header,
+      footer {
+        width: min(1200px, 90%);
+        margin: auto;
+      }
+      header,
+      nav,
+      footer,
+      .actions,
+      .switch {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+        padding: 24px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover,
+      button:hover {
+        color: var(--lime);
+      }
+      .logo {
+        font-size: 25px;
+        font-weight: 750;
+        letter-spacing: -0.06em;
+      }
+      .logo b {
+        display: inline-grid;
+        place-items: center;
+        vertical-align: 3px;
+        border: 2px solid;
+        border-radius: 6px;
+        color: var(--lime);
+        font: 700 18px/1 system-ui;
+        width: 26px;
+        height: 26px;
+        margin-right: 8px;
+      }
+      nav,
+      footer {
+        font-size: 14px;
+        color: #cad5d8;
+      }
+      .hero,
+      .mobile {
+        display: grid;
+        grid-template-columns: 0.85fr 1.25fr;
+        align-items: center;
+        gap: 5%;
+        padding: clamp(64px, 9vw, 140px) 0;
+      }
+      h1,
+      h2 {
+        font-weight: 550;
+        letter-spacing: -0.07em;
+        line-height: 1;
+        margin: 20px 0;
+      }
+      h1 {
+        font-size: clamp(56px, 6.3vw, 96px);
+      }
+      h2 {
+        font-size: clamp(38px, 4.7vw, 72px);
+      }
+      em {
+        color: var(--lime);
+        font-style: normal;
+      }
+      p {
+        color: #b5c3c9;
+        max-width: 49ch;
+        font-size: clamp(16px, 1.35vw, 20px);
+      }
+      small {
+        font: 600 12px monospace;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--lime);
+      }
+      .actions {
+        margin-top: 32px;
+        gap: 20px;
+        flex-wrap: wrap;
+        font-size: 15px;
+      }
+      .primary {
+        background: var(--lime);
+        color: #101609;
+        border-radius: 40px;
+        padding: 14px 23px;
+        font-weight: 650;
+      }
+      .primary:hover {
+        color: black;
+        background: #ebff99;
+      }
+      img {
+        display: block;
+        width: 100%;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+      }
+      .hero img {
+        box-shadow: 0 40px 90px #0007;
+        transform: perspective(1400px) rotateY(-7deg) rotateX(3deg);
+      }
+      section + section,
+      footer {
+        border-top: 1px solid var(--line);
+      }
+      #tour {
+        padding: 80px 0;
+      }
+      .switch {
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 30px 0 20px;
+      }
+      button {
+        color: #dfe8eb;
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 30px;
+        font: inherit;
+        cursor: pointer;
+        padding: 10px 19px;
+      }
+      button[aria-pressed="true"] {
+        background: var(--lime);
+        color: #101609;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        color: #c6d3d9;
+        margin-top: 18px;
+      }
+      #tour img {
+        max-width: 1000px;
+        margin: auto;
+      }
+      .phones {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5%;
+      }
+      .phones img {
+        width: 39%;
+        max-width: 235px;
+        box-shadow: 0 20px 50px #0008;
+      }
+      .phones img + img {
+        margin-top: 14%;
+      }
+      .mobile {
+        grid-template-columns: 1fr 1fr;
+      }
+      .mobile a {
+        color: var(--lime);
+      }
+      footer {
+        flex-wrap: wrap;
+        border-bottom: 0;
+        padding: 32px 0;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid white;
+        outline-offset: 4px;
+      }
+      @media (max-width: 800px) {
+        .hero,
+        .mobile {
+          grid-template-columns: 1fr;
+          gap: 44px;
+        }
+        .hero img {
+          transform: none;
+        }
+        .mobile .phones {
+          order: 2;
+        }
+        nav {
+          gap: 14px;
+        }
+        nav a:nth-child(2) {
+          display: none;
+        }
+        .switch {
+          gap: 7px;
+        }
+        button {
+          padding: 9px 13px;
+          font-size: 14px;
+        }
+        footer {
+          gap: 16px;
+        }
+        .logo {
+          font-size: 21px;
+        }
+        #tour {
+          padding: 54px 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="./"><b>P</b>aislepark</a>
+      <nav>
+        <a href="#tour">Tour</a><a href="#mobile">Mobile</a
+        ><a href="https://github.com/MarselOtska/aislepark">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <small>Open-source parking console</small>
+          <h1>From the gate<br />to <em>bay C06.</em></h1>
+          <p>
+            Find an open space, guide the driver through the garage and
+            calculate the fee when they leave. Aislepark runs on your own
+            computer.
+          </p>
+          <div class="actions">
+            <a class="primary" href="#tour">Explore the console ↓</a
+            ><a href="https://github.com/MarselOtska/aislepark#run-locally"
+              >Run locally ↗</a
+            >
+          </div>
+        </div>
+        <img
+          src="drive.png"
+          width="1440"
+          height="1000"
+          style="height: auto"
+          alt="Driver view showing the final left turn to C06"
+        />
+      </section>
+      <section id="tour">
+        <small>Inside Harbor Garage</small>
+        <h2>One visit, from entry to exit.</h2>
+        <div
+          class="switch"
+          role="group"
+          aria-label="Choose a console screenshot"
+        >
+          <button aria-pressed="true">Bay map</button
+          ><button aria-pressed="false">Driver view</button
+          ><button aria-pressed="false">Exit</button
+          ><button aria-pressed="false">Tickets</button>
+        </div>
+        <figure>
+          <a id="zoom" href="demo.png"
+            ><img
+              id="screen"
+              src="demo.png"
+              alt="Bay map showing the route to EV space A02"
+          /></a>
+          <figcaption aria-live="polite">
+            Select a free bay and issue a digital ticket. The optional camera
+            adapter can read a plate from a local clip.
+          </figcaption>
+        </figure>
+      </section>
+      <section class="mobile" id="mobile">
+        <div class="phones">
+          <img
+            loading="lazy"
+            src="phone-map.png"
+            alt="Mobile parking map"
+          /><img
+            loading="lazy"
+            src="phone-drive.png"
+            alt="Mobile turn preview"
+          />
+        </div>
+        <div>
+          <small>Mobile layout</small>
+          <h2>See the final turn.</h2>
+          <p>
+            Switch from a floor plan to a driver’s view of the selected aisle.
+            The preview shows which side to turn toward and how many spaces to
+            count.
+          </p>
+          <p>
+            These screenshots use fictional records. The preview illustrates the
+            route without tracking a vehicle.
+          </p>
+          <a href="https://github.com/MarselOtska/aislepark#run-locally"
+            >Set up the local demo ↗</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Aislepark · MIT license</span
+      ><a
+        href="https://github.com/MarselOtska/aislepark/blob/main/docs/engineering.md"
+        >Engineering guide</a
+      ><a
+        href="https://github.com/MarselOtska/aislepark/blob/main/docs/privacy.md"
+        >Privacy &amp; terms</a
+      >
+    </footer>
+    <script>
+      const views = [
+        [
+          "demo",
+          "Bay map showing the route to EV space A02",
+          document.querySelector("figcaption").textContent,
+        ],
+        [
+          "drive",
+          "Final aisle preview for C06",
+          "Check the side of the aisle and the position of the selected bay before turning.",
+        ],
+        [
+          "exit",
+          "Parked vehicle at D06",
+          "Match the returning plate to the active ticket. The entry tariff and free period determine the fee.",
+        ],
+        [
+          "tickets",
+          "Ticket history with fees and payment status",
+          "Review visit duration and settlement status, search by plate or ticket, and export a CSV from the local console.",
+        ],
+      ];
+      const buttons = document.querySelectorAll("button");
+      buttons.forEach(
+        (button, index) =>
+          (button.onclick = () => {
+            const [file, description, caption] = views[index];
+            buttons.forEach((item) =>
+              item.setAttribute("aria-pressed", String(item === button)),
+            );
+            document.querySelector("#screen").src = document.querySelector(
+              "#zoom",
+            ).href = file + ".png";
+            document.querySelector("#screen").alt = description;
+            document.querySelector("figcaption").textContent = caption;
+          }),
+      );
+    </script>
+  </body>
+</html>
