@@ -32,3 +32,8 @@
 
 !/docs/index.html
 !/docs/.nojekyll
+
+!/docs/aisle.svg
+!/docs/demo.js
+!/docs/site.css
+!/docs/walkthrough.mp4

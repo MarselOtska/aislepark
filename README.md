@@ -1,5 +1,9 @@
 # Aislepark
 
+[Try the browser demo](https://marselotska.github.io/aislepark/#demo) · [Engineering case study](https://marselotska.github.io/aislepark/#engineering) · [Watch the walkthrough](https://marselotska.github.io/aislepark/walkthrough.mp4)
+
+The public demo simulates a fictional visit in your browser. It never requests camera access or sends visits to the operator console. Refresh the page to reset.
+
 A single-garage parking console with an optional computer vision input. Trace a path to a bay, issue a digital ticket, then match the returning vehicle and calculate the charge. Runs on your computer with fictional records.
 
 ![Aislepark showing 10 available spaces and a route to EV bay A02](docs/demo.png)

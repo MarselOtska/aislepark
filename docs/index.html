@@ -253,12 +253,23 @@
         }
       }
     </style>
+    <link rel="canonical" href="https://marselotska.github.io/aislepark/" />
+    <meta property="og:title" content="Aislepark — Try a parking visit" />
+    <meta
+      property="og:description"
+      content="Choose a bay, simulate plate recognition and calculate a parking fee in your browser."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="site.css" />
+    <script defer src="demo.js"></script>
   </head>
   <body>
     <header>
       <a class="logo" href="./"><b>P</b>aislepark</a>
       <nav>
-        <a href="#tour">Tour</a><a href="#mobile">Mobile</a
+        <a href="#demo">Try demo</a><a href="#tour">Tour</a
+        ><a href="#engineering">Engineering</a
+        ><button id="theme" aria-pressed="false">Light</button
         ><a href="https://github.com/MarselOtska/aislepark">GitHub ↗</a>
       </nav>
     </header>
@@ -273,19 +284,75 @@
             computer.
           </p>
           <div class="actions">
-            <a class="primary" href="#tour">Explore the console ↓</a
+            <a class="primary" href="#demo">Try a parking visit ↓</a
             ><a href="https://github.com/MarselOtska/aislepark#run-locally"
               >Run locally ↗</a
             >
           </div>
         </div>
         <img
-          src="drive.png"
-          width="1440"
-          height="1000"
+          src="aisle.svg"
+          width="760"
+          height="490"
           style="height: auto"
           alt="Driver view showing the final left turn to C06"
         />
+      </section>
+      <section id="demo">
+        <small>Interactive demo · Fictional data</small>
+        <h2>Park a car in 30 seconds.</h2>
+        <p>
+          Choose an open bay. Play through a visit with a simulated camera and
+          clock. No account or camera access required.
+        </p>
+        <div class="console">
+          <div class="garage">
+            <div class="line">
+              <strong>Harbor Garage</strong><span id="free"></span>
+            </div>
+            <div class="floor">
+              <div id="bays"></div>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 600 400"
+                preserveAspectRatio="none"
+              >
+                <path
+                  id="route"
+                  stroke="currentColor"
+                  stroke-width="5"
+                  fill="none"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="line"><span>Entry →</span><span id="way"></span></div>
+          </div>
+          <div class="control">
+            <div class="line">
+              <small id="phase">01 / Entry</small
+              ><button id="reset">Reset</button>
+            </div>
+            <div class="plate" id="plate">AP 2048</div>
+            <div role="status" id="notice">
+              Three simulated frames will be checked before entry.
+            </div>
+            <label for="minutes"
+              >Length of stay <output id="duration"></output
+            ></label>
+            <input id="minutes" type="range" min="1" max="240" value="76" />
+            <div class="line">
+              <span>First 15 min free</span><strong id="fee"></strong>
+            </div>
+            <div id="math"></div>
+            <button id="advance" class="primary">
+              Scan plate &amp; enter →
+            </button>
+            <a id="receipt" download="aislepark-sample.txt" hidden
+              >Download sample receipt ↓</a
+            >
+          </div>
+        </div>
       </section>
       <section id="tour">
         <small>Inside Harbor Garage</small>
@@ -342,6 +409,69 @@
           >
         </div>
       </section>
+      <section id="engineering">
+        <small>Engineering case study</small>
+        <h2>What happens at the gate?</h2>
+        <p>
+          A camera can misread a plate. Two operators can select the same bay. A
+          payment provider can deliver an event twice. Each failure needs a
+          different safeguard.
+        </p>
+        <details open>
+          <summary>01　When the camera is uncertain</summary>
+          <p>
+            The local Python scanner checks up to 24 frames with YOLO and
+            FastPlateOCR. It requires three matching high-confidence reads.
+            Conflicting candidates go to manual review. A consistently wrong
+            reading can still pass, so the benchmark counts false matches
+            separately from rejections.
+          </p>
+        </details>
+        <details>
+          <summary>02　When two cars compete for one bay</summary>
+          <p>
+            SQLite enforces unique active plates and bays. An immediate
+            transaction serializes changes. The first entry wins and the other
+            request receives a conflict. Each ticket keeps the tariff that
+            applied when the vehicle entered.
+          </p>
+        </details>
+        <details>
+          <summary>03　When payment confirmation arrives twice</summary>
+          <p>
+            The server checks the Stripe signature, environment, session,
+            ticket, currency and amount. Repeated delivery preserves the first
+            settlement timestamp. A matching gate claim can be consumed only
+            once within two minutes. A separate controller handles physical
+            safety.
+          </p>
+        </details>
+        <details>
+          <summary>04　What has been verified?</summary>
+          <p>
+            Tests cover synthetic video, simulated checkout, signed test events,
+            billing boundaries and browser flows. Real traffic, provider sandbox
+            checkout and physical gate hardware still need validation. The
+            public demo uses a fictional plate and keeps state in this tab.
+          </p>
+        </details>
+        <p>
+          <a
+            href="https://github.com/MarselOtska/aislepark/blob/main/docs/integrations.md"
+            >Read the integration guide ↗</a
+          >
+        </p>
+        <h3>Watch the browser demo</h3>
+        <video
+          controls
+          muted
+          playsinline
+          preload="none"
+          poster="demo.png"
+          aria-label="Silent walkthrough of bay selection, a simulated plate scan and fee calculation"
+          src="walkthrough.mp4"
+        ></video>
+      </section>
     </main>
     <footer>
       <span>Aislepark · MIT license</span
@@ -376,7 +506,7 @@
           "Review visit duration and settlement status, search by plate or ticket, and export a CSV from the local console.",
         ],
       ];
-      const buttons = document.querySelectorAll("button");
+      const buttons = document.querySelectorAll(".switch button");
       buttons.forEach(
         (button, index) =>
           (button.onclick = () => {
