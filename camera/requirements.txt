@@ -1,0 +1,15 @@
+fast-alpr==0.4.0
+fast-plate-ocr==1.1.0
+flatbuffers==26.12.11
+markdown-it-py==4.4.0
+mdurl==0.1.2
+numpy==2.4.6
+onnxruntime==1.32.0
+open-image-models==0.6.0
+opencv-python-headless==5.1.0.95
+packaging==26.4
+protobuf==7.37.0
+pygments==2.21.0
+pyyaml==6.0.5
+rich==15.0.0
+tqdm==4.70.2

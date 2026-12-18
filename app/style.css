@@ -1,0 +1,313 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f2f3ee;
+  color: #171a18;
+  font:
+    500 15px "Manrope Variable",
+    sans-serif;
+}
+main {
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 5%;
+}
+header,
+nav,
+strong,
+small,
+.bar,
+.title,
+.meter,
+a,
+button,
+span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header,
+.bar,
+.title,
+.meter {
+  justify-content: space-between;
+}
+header {
+  height: 88px;
+  border-bottom: 1px solid #d5d8d1;
+}
+strong {
+  font-size: 26px;
+  letter-spacing: -1.6px;
+}
+nav {
+  gap: 36px;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+small,
+.tariff {
+  font-size: 14px;
+  font-weight: 650;
+}
+i {
+  width: 9px;
+  height: 9px;
+  background: #568623;
+  border-radius: 50%;
+}
+.title {
+  margin: 42px 0 28px;
+  align-items: end;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.06em;
+  line-height: 1.04;
+  margin: 10px 0 0;
+  font-weight: 650;
+}
+h1 {
+  font-size: clamp(34px, 4.4vw, 62px);
+}
+h2 {
+  font-size: 58px;
+}
+h3 {
+  font-size: 30px;
+  margin: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 2.1fr 1fr;
+  gap: 20px;
+}
+article,
+.meter,
+.panel,
+#log {
+  border-radius: 26px;
+  padding: 26px;
+  background: white;
+}
+article {
+  background: #191d1b;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.map {
+  width: 100%;
+  margin: 12px 0;
+}
+.map g[role] {
+  cursor: pointer;
+}
+.map g[role]:hover rect:first-child,
+.map g[role]:focus rect:first-child {
+  stroke: white;
+  stroke-width: 3;
+}
+.bar span {
+  font-size: 14px;
+  color: #c5cac4;
+}
+.bar b {
+  font-size: 20px;
+}
+.meter {
+  background: #c6ff54;
+}
+.dial,
+.dial b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 92px;
+  height: 92px;
+}
+.dial b {
+  width: 76px;
+  height: 76px;
+  background: #c6ff54;
+  font-size: 21px;
+}
+em {
+  font: 500 21px "Manrope Variable";
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.panel p,
+footer p {
+  color: #60665e;
+  line-height: 1.7;
+}
+.panel p {
+  margin: 10px 0 24px;
+}
+form {
+  margin-top: auto;
+}
+label,
+th {
+  font-size: 13px;
+  font-weight: 700;
+}
+input,
+button {
+  width: 100%;
+  border: 1px solid #dddeda;
+  font: inherit;
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 10px;
+}
+input {
+  font-size: 16px;
+  background: #f8f9f6;
+}
+button {
+  background: #171a18;
+  color: white;
+  cursor: pointer;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 650;
+  border: none;
+}
+button:hover {
+  background: #38433b;
+}
+button:disabled {
+  opacity: 0.6;
+}
+[role="status"] {
+  font-size: 13px;
+  margin-top: 10px;
+}
+#log {
+  margin-top: 22px;
+}
+#log input {
+  max-width: 300px;
+  margin: 24px 0 12px;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+td,
+th {
+  padding: 16px 14px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+th {
+  color: #61665e;
+}
+td button {
+  font-size: 13px;
+  padding: 8px;
+  margin: 0;
+  width: auto;
+}
+footer {
+  padding: 48px 0 72px;
+}
+summary {
+  cursor: pointer;
+}
+p {
+  max-width: 70ch;
+}
+@media (max-width: 850px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  nav {
+    display: none;
+  }
+  .title {
+    display: block;
+    margin: 26px 0 20px;
+  }
+  .tariff {
+    margin-top: 14px;
+  }
+  article,
+  .panel,
+  .meter,
+  #log {
+    padding: 18px;
+  }
+  .bar span {
+    font-size: 11px;
+    gap: 4px;
+  }
+  h3 {
+    font-size: 23px;
+  }
+  .bar a {
+    font-size: 13px;
+  }
+  header {
+    height: 72px;
+  }
+  .map {
+    margin: 8px 0;
+  }
+  .meter h2 {
+    font-size: 40px;
+  }
+  .dial {
+    width: 72px;
+    height: 72px;
+  }
+  .dial b {
+    width: 60px;
+    height: 60px;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grid {
+    animation: rise 0.55s ease-out;
+  }
+  .route {
+    stroke-dasharray: 10 6;
+    animation: drive 1s linear infinite;
+  }
+  @keyframes drive {
+    to {
+      stroke-dashoffset: -32;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(12px);
+      opacity: 0;
+    }
+  }
+}
