@@ -27,7 +27,15 @@ type Ticket = {
   rate: number;
   free: number;
 };
-type Data = { now: number; rate: number; free: number; tickets: Ticket[] };
+let token = "";
+type Data = {
+  mode: "demo" | "test" | "live";
+  secured: boolean;
+  now: number;
+  rate: number;
+  free: number;
+  tickets: Ticket[];
+};
 const client = new QueryClient();
 const label = (i: number) =>
   "ABCD"[Math.floor((i - 1) / 6)] + "0" + (((i - 1) % 6) + 1);
@@ -43,16 +51,25 @@ async function request(body?: object): Promise<Data> {
     body
       ? {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token,
+          },
           body: JSON.stringify(body),
         }
-      : {},
+      : { headers: { Authorization: "Bearer " + token } },
   );
+  if (r.status === 401) throw Error("Sign in required");
   if (!r.ok)
     throw Error(
       (await r.json().catch(() => ({}))).error || "Garage unavailable",
     );
-  return r.json();
+  const data = await r.json();
+  if (data.url) {
+    window.location.assign(data.url);
+    throw Error("Opening Stripe Checkout…");
+  }
+  return data;
 }
 export default function Page() {
   return (
@@ -62,10 +79,17 @@ export default function Page() {
   );
 }
 function Garage() {
-  const { data: d, isError } = useQuery({
+  const {
+    data: d,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ["lot"],
     queryFn: () => request(),
-    refetchInterval: 5000,
+    retry: false,
+    refetchInterval: (q) =>
+      q.state.error?.message === "Sign in required" ? false : 5000,
   });
   const [bay, select] = useState(2),
     [plate, set] = useState(""),
@@ -78,6 +102,38 @@ function Garage() {
       return () => l.destroy();
     }
   }, []);
+  if (error?.message === "Sign in required")
+    return (
+      <main>
+        <section
+          className="panel"
+          style={{ maxWidth: 460, margin: "12vh auto" }}
+        >
+          <h3>Operator sign in</h3>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              token = String(new FormData(e.currentTarget).get("token"));
+              refetch();
+            }}
+          >
+            <label>
+              Access token
+              <input
+                name="token"
+                type="password"
+                autoComplete="current-password"
+                required
+              />
+            </label>
+            <button>Sign in</button>
+            {token && (
+              <p role="alert">Access denied. Check your operator token.</p>
+            )}
+          </form>
+        </section>
+      </main>
+    );
   if (!d)
     return (
       <main role="status">
@@ -147,7 +203,24 @@ function Garage() {
         </nav>
         <small>
           <i />
-          {isError ? "Offline" : "Local demo"}
+          {isError
+            ? "Offline"
+            : d.mode === "demo"
+              ? "Local demo"
+              : d.mode === "live"
+                ? "Live payments"
+                : "Stripe test"}
+          {d.secured && (
+            <button
+              style={{ padding: 6, fontSize: 13, margin: 0, width: "auto" }}
+              onClick={() => {
+                token = "";
+                location.reload();
+              }}
+            >
+              Sign out
+            </button>
+          )}
         </small>
       </header>
       <section className="title" id="floor">
@@ -347,6 +420,7 @@ function Garage() {
         </aside>
       </div>
       <section id="log">
+        {msg && <p aria-live="polite">{msg}</p>}
         <div className="bar">
           <h3>Ticket history</h3>
           <a
@@ -410,9 +484,16 @@ function Garage() {
                       ) : (
                         <button
                           disabled={busy}
-                          onClick={() => submit("pay", t.id)}
+                          onClick={() =>
+                            submit(d.mode === "demo" ? "pay" : "checkout", t.id)
+                          }
                         >
-                          <Check size={15} /> Mark paid
+                          <Check size={15} />{" "}
+                          {d.mode === "demo"
+                            ? "Mark paid"
+                            : d.mode === "test"
+                              ? "Test checkout"
+                              : "Pay with Stripe"}
                         </button>
                       )}
                     </td>
@@ -427,16 +508,22 @@ function Garage() {
         <h3>Using the console</h3>
         <p>
           Select an empty bay and enter a fictional plate. Select a parked car
-          to record its exit. Mark paid only simulates settlement. The ring
-          shows occupancy.
+          to record its exit.{" "}
+          {d.mode === "demo"
+            ? "Mark paid only simulates settlement."
+            : "Sign back in after checkout. Settlement requires a verified Stripe event."}{" "}
+          The ring shows occupancy.
         </p>
         <details>
           <summary>Privacy & terms</summary>
           <p>
-            This local demonstration stores plates, timestamps and payment flags
-            on this computer until its database is deleted. CSV copies persist
-            separately. Use synthetic data only. No payments, gate control,
-            charging telemetry or live positioning. Provided as is under MIT.
+            This console stores plates, timestamps and payment flags on this
+            computer until its database is deleted. CSV copies persist
+            separately.{" "}
+            {d.mode === "demo"
+              ? "Use synthetic data only. No payment processing or gate authorization."
+              : "Stripe receives the visit token and fee. A configured controller may request an exit authorization."}{" "}
+            No charging telemetry or live positioning. Provided as is under MIT.
           </p>
         </details>
       </footer>

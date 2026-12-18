@@ -1,5 +1,10 @@
-import { lot } from "../../../lot.mjs";
-import { mkdirSync } from "node:fs";
+import {
+  mode,
+  role,
+  openLot,
+  checkout,
+  stripeClient,
+} from "../../../integrations.mjs";
 async function handle(req: Request) {
   const host = req.headers.get("host") ?? "";
   if (
@@ -12,7 +17,14 @@ async function handle(req: Request) {
       req.headers.get("origin") !== "http://" + host)
   )
     return new Response(null, { status: 403 });
-  let input;
+  const m = mode();
+  const actor = role(req.headers.get("authorization"));
+  if (!actor)
+    return Response.json({ error: "Sign in required" }, { status: 401 });
+  if (actor !== "operator" && req.method !== "POST")
+    return new Response(null, { status: 403 });
+  let input:
+    { action: string; plate: string; id: string; bay: number } | undefined;
   if (req.method === "POST") {
     if (
       req.headers.get("content-type") !== "application/json" ||
@@ -25,13 +37,48 @@ async function handle(req: Request) {
       return new Response(null, { status: 400 });
     }
   }
-  mkdirSync(".local", { recursive: true, mode: 0o700 });
-  const service = lot(".local/parking.sqlite", Date.now(), true);
+  const service = openLot(m);
   try {
-    if (req.method === "POST") service.change(input);
-    return Response.json(service.snapshot(), {
-      headers: { "Cache-Control": "no-store" },
-    });
+    if (actor === "gate") {
+      if (input?.action !== "claim" || m === "demo")
+        return new Response(null, { status: 403 });
+      const approved = service.claim(input.plate, input.id);
+      return Response.json(
+        {
+          authorized: approved && m === "live",
+          simulation: m === "test",
+          matched: approved,
+        },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    if (actor === "camera" && !["enter", "exit"].includes(input?.action ?? ""))
+      return new Response(null, { status: 403 });
+    if (input?.action === "checkout" && m !== "demo") {
+      const url = await checkout(
+        service,
+        input.id,
+        "http://" + host,
+        stripeClient(),
+      );
+      return Response.json({ url });
+    }
+    if (input?.action === "pay" && m !== "demo")
+      return new Response(null, { status: 403 });
+    if (req.method === "POST") {
+      if (!input) return new Response(null, { status: 400 });
+      service.change(input);
+    }
+    if (actor === "camera") {
+      const row = service
+        .snapshot()
+        .tickets.find((t) => t.plate === input?.plate);
+      return Response.json({ id: row?.id });
+    }
+    return Response.json(
+      { ...service.snapshot(), mode: m, secured: !!process.env.OPERATOR_TOKEN },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch (e) {
     return Response.json(
       {

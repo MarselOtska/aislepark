@@ -7,6 +7,8 @@ export function lot(file, now = Date.now(), seed = false) {
   const db = new DatabaseSync(file);
   db.exec(`PRAGMA busy_timeout=3000;
  CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY,plate TEXT,bay INTEGER,entered INTEGER,closed INTEGER,cents INTEGER,paid INTEGER,rate INTEGER,free INTEGER);
+ CREATE TABLE IF NOT EXISTS checkout(ticket TEXT PRIMARY KEY, session TEXT UNIQUE);
+ CREATE TABLE IF NOT EXISTS claims(ticket TEXT PRIMARY KEY, claimed INTEGER);
  CREATE UNIQUE INDEX IF NOT EXISTS active_plate ON tickets(plate) WHERE closed IS NULL;
  CREATE UNIQUE INDEX IF NOT EXISTS active_bay ON tickets(bay) WHERE closed IS NULL;`);
   const add = db.prepare(
@@ -68,6 +70,33 @@ export function lot(file, now = Date.now(), seed = false) {
   }
   return {
     change,
+    session(id) {
+      return db.prepare("SELECT session FROM checkout WHERE ticket=?").get(id)
+        ?.session;
+    },
+    saveSession(id, session) {
+      db.prepare(
+        "INSERT INTO checkout VALUES(?,?) ON CONFLICT(ticket) DO UPDATE SET session=excluded.session",
+      ).run(id, session);
+    },
+    settle(id, session, amount) {
+      const updated = db
+        .prepare(
+          `UPDATE tickets SET paid=COALESCE(paid,?) WHERE id=? AND closed IS NOT NULL AND cents=? AND cents>0 AND EXISTS(SELECT 1 FROM checkout WHERE ticket=tickets.id AND session=?)`,
+        )
+        .run(now, id, amount, session);
+      if (!updated.changes) throw Error("Invalid settlement");
+    },
+    claim(plate, id) {
+      if (typeof plate !== "string" || typeof id !== "string") return false;
+      return !!db
+        .prepare(
+          `INSERT OR IGNORE INTO claims(ticket,claimed)
+      SELECT id,? FROM tickets WHERE id=? AND plate=? AND closed IS NOT NULL AND paid BETWEEN ? AND ?
+      AND NOT EXISTS(SELECT 1 FROM tickets newer WHERE newer.plate=tickets.plate AND newer.entered>tickets.entered)`,
+        )
+        .run(now, id, plate, now - 120000, now).changes;
+    },
     close: () => db.close(),
     snapshot: () => ({
       now,

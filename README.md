@@ -14,7 +14,7 @@ npm run build
 npm start
 ```
 
-Open http://127.0.0.1:3000. Use only fictional plates on a trusted, single-user machine. Do not expose this service through a tunnel, reverse proxy or shared network. The console has no user accounts.
+Open http://127.0.0.1:3000. Use only fictional plates on a trusted, single-user machine. Do not expose this service through a tunnel, reverse proxy or shared network. The default demo is unauthenticated. Set OPERATOR_TOKEN to require sign-in.
 
 1. Select an empty bay. The green line shows the path from the entrance. Row A has six simulated EV spaces.
 2. Enter DEMO42 and issue a ticket. Search by plate or token in the history.
@@ -27,8 +27,10 @@ Set RATE_CENTS and FREE_MINUTES in the server environment before starting. Defau
 
 ## Verification
 
-Run `npm test` and `python3 -m unittest discover camera`. For Chromium, run `npx playwright install chromium`, start a fresh build with `npm start -- -p 3187` and run `npm run browser` in another terminal. Use a disposable checkout as this creates a ticket. The [CI template](docs/ci.yml.example) runs these checks without downloading vision weights. To enable it, copy it to .github/workflows/ci.yml and push with workflow permission.
+Run `npm run verify` for the domain, integration, camera and production build checks. For Chromium, run `npx playwright install chromium`, start a fresh build with `npm start -- -p 3187` and run `npm run browser` in another terminal. Run `npm run secured` for authenticated browser, webhook signature and controller tests on port 3199. Use a disposable checkout as these tests create tickets. The [CI template](docs/ci.yml.example) runs these checks without downloading vision weights. To enable it, copy it to .github/workflows/ci.yml and push with workflow permission.
 
-## Scope of v0.1
+## Scope of v0.2
 
-This is a local portfolio demo. It does not collect money, sense charger status, locate phones, control gates or guarantee plate accuracy. Polling updates the console every five seconds. The route assumes a fixed one-floor layout. No customer data, model weights or third-party design assets are distributed.
+[Integration guide](docs/integrations.md) covers operator authentication, isolated Stripe modes, signed events, single-use exit permissions and the local recognition benchmark.
+
+The default demo simulates settlement. Live mode can charge real money and issue controller permissions. It is unvalidated in the field. The console does not sense charger status, locate phones, directly actuate gates or guarantee plate accuracy. Polling updates the console every five seconds. The route assumes a fixed one-floor layout. No customer data, model weights or third-party design assets are distributed.

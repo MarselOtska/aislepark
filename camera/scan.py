@@ -1,11 +1,13 @@
 """One local video per gate event. No images are persisted."""
 import argparse
+import os
 from collections import Counter
 import json
 from pathlib import Path
 import re
 import statistics
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, ProxyHandler
+from gate import NoRedirect
 from urllib.error import HTTPError
 
 
@@ -58,10 +60,10 @@ if __name__ == "__main__":
     if args.submit:
         payload = dict(action=args.action, plate=plate, bay=args.bay)
         request = Request(f"http://127.0.0.1:{args.port}/api/lot",
-                          json.dumps(payload).encode(), {"Content-Type": "application/json"})
+                          json.dumps(payload).encode(), {"Content-Type": "application/json", "Authorization": "Bearer " + os.getenv("CAMERA_TOKEN", "")})
         try:
-            with urlopen(request, timeout=10) as response:
-                print("Recorded", response.status)
+            with build_opener(ProxyHandler({}), NoRedirect).open(request, timeout=10) as response:
+                print("Recorded", response.status, json.load(response).get("id", ""))
         except HTTPError as error:
             raise SystemExit(f"Rejected ({error.code}). Check console.") from None
     else:
