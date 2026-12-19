@@ -52,9 +52,11 @@ Set RATE_CENTS and FREE_MINUTES in the server environment before starting. Defau
 
 ## Verification
 
-Run `npm run verify` for the domain, integration, camera and production build checks. For Chromium, run `npx playwright install chromium`, start a fresh build with `npm start -- -p 3187` and run `npm run browser` in another terminal. Run `npm run secured` for authenticated browser, webhook signature and controller tests on port 3199. Use a disposable checkout as these tests create tickets. The [CI template](docs/ci.yml.example) runs these checks without downloading vision weights. To enable it, copy it to .github/workflows/ci.yml and push with workflow permission.
+In a disposable checkout with no operator credentials, run `npm ci`, `npx playwright install chromium` and `npm run check`. This builds the app and runs domain, camera voting, public site, authenticated integration and console browser tests. Ports 3187 and 3199 must be free. The tests create fictional records in the demo and test databases. Use `npm run site` for the public website alone.
 
-## Scope of v0.2
+The [CI template](docs/ci.yml.example) runs these checks without downloading vision weights. To enable it, copy it to .github/workflows/ci.yml and push with workflow permission.
+
+## Scope of v0.3
 
 [Integration guide](docs/integrations.md) covers operator authentication, isolated Stripe modes, signed events, single-use exit permissions and the local recognition benchmark.
 

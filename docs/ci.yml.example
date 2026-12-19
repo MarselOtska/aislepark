@@ -15,12 +15,5 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
-      - run: python3 -m unittest discover camera
-      - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run secured
-      - run: |
-          npm start -- -p 3187 &
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3187/ -o /dev/null
-          npm run browser
+      - run: npm run check
