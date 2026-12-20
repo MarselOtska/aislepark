@@ -267,7 +267,7 @@
     <header>
       <a class="logo" href="./"><b>P</b>aislepark</a>
       <nav>
-        <a href="#demo">Try demo</a><a href="#tour">Tour</a
+        <a href="#demo">Try demo</a><a href="#pilot">Pilot costs</a
         ><a href="#engineering">Engineering</a
         ><button id="theme" aria-pressed="false">Light</button
         ><a href="https://github.com/MarselOtska/aislepark">GitHub ↗</a>
@@ -285,9 +285,7 @@
           </p>
           <div class="actions">
             <a class="primary" href="#demo">Try a parking visit ↓</a
-            ><a href="https://github.com/MarselOtska/aislepark#run-locally"
-              >Run locally ↗</a
-            >
+            ><a href="#pilot">Estimate savings ↓</a>
           </div>
         </div>
         <img
@@ -352,6 +350,129 @@
               >Download sample receipt ↓</a
             >
           </div>
+        </div>
+      </section>
+      <section id="pilot">
+        <small>For garage operators</small>
+        <h2>Would a pilot pay off?</h2>
+        <p>
+          Estimate what a faster check-in could mean for one garage. Replace the
+          sample numbers with your own. The figures below are assumptions, not a
+          quote or measured results.
+        </p>
+        <div class="economics">
+          <form id="assumptions" autocomplete="off">
+            <label
+              >Visits per month<input
+                id="visits"
+                type="number"
+                min="0"
+                max="1000000"
+                required
+                value="3000"
+            /></label>
+            <label
+              >Seconds saved per visit<input
+                id="seconds"
+                type="number"
+                min="0"
+                max="3600"
+                required
+                value="30"
+            /></label>
+            <label
+              >Staff cost per hour ($)<input
+                id="wage"
+                type="number"
+                min="0"
+                max="10000"
+                step=".01"
+                required
+                value="20"
+            /></label>
+            <label
+              >Time converted to payroll savings (%)<input
+                id="realized"
+                type="number"
+                min="0"
+                max="100"
+                required
+                value="50"
+            /></label>
+            <label
+              >Monthly operating costs ($)<input
+                id="monthly"
+                type="number"
+                min="0"
+                max="1000000"
+                step=".01"
+                required
+                value="150"
+            /></label>
+            <label
+              >One-time setup cost ($)<input
+                id="setup"
+                type="number"
+                min="0"
+                max="10000000"
+                step=".01"
+                required
+                value="1800"
+            /></label>
+            <button type="reset">Restore example</button>
+          </form>
+          <div class="results" aria-live="polite">
+            <small>First-year net estimate</small>
+            <strong id="net"></strong>
+            <dl>
+              <dt>Staff hours freed per month</dt>
+              <dd id="hours"></dd>
+              <dt>Monthly payroll reduction</dt>
+              <dd id="gross"></dd>
+              <dt>Monthly net savings</dt>
+              <dd id="saving"></dd>
+              <dt>Setup payback</dt>
+              <dd id="payback"></dd>
+              <dt>First-year ROI</dt>
+              <dd id="roi"></dd>
+            </dl>
+            <a id="brief" download="aislepark-pilot-brief.txt" class="primary"
+              >Download pilot brief ↓</a
+            >
+          </div>
+        </div>
+        <p class="fine">
+          If staff hours stay the same, set payroll savings to 0%. Include
+          hardware and installation in setup, and support and processing fees in
+          operating costs. ROI divides first-year net savings by total
+          first-year costs. All figures use USD and stay in this tab.
+        </p>
+        <h3>Choose a starting point</h3>
+        <div class="offer">
+          <b>Self-hosted</b
+          ><span
+            >Free MIT-licensed software. You provide equipment, installation and
+            support.</span
+          ><a href="https://github.com/MarselOtska/aislepark#run-locally"
+            >Install locally ↗</a
+          >
+        </div>
+        <div class="offer">
+          <b>Single-site pilot</b
+          ><span
+            >Scope one lane with your installer. Compare reads and fees against
+            manual records before connecting payments or gates.</span
+          ><a href="#assumptions">Estimate costs ↑</a>
+        </div>
+        <div class="offer">
+          <b>Multiple locations</b
+          ><span
+            >Central management is a future capability. Evaluate one location
+            first and document requirements for the others.</span
+          ><a
+            href="https://github.com/MarselOtska/aislepark/blob/main/docs/integrations.md"
+            >Review limits ↗</a
+          >
         </div>
       </section>
       <section id="tour">

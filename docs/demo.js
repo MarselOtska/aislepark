@@ -139,3 +139,67 @@ theme.onclick = () => {
   theme.textContent = light ? "Dark" : "Light";
   theme.setAttribute("aria-pressed", String(light));
 };
+
+const assumptions = el("assumptions");
+const dollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+function estimate() {
+  const fields = ["hours", "gross", "saving", "payback", "roi"];
+  const link = el("brief");
+  if (!assumptions.checkValidity()) {
+    el("net").textContent = "Check inputs";
+    fields.forEach((id) => (el(id).textContent = "—"));
+    link.hidden = true;
+    link.removeAttribute("href");
+    return;
+  }
+  const inputs = Array.from(assumptions.querySelectorAll("input"));
+  const [visits, seconds, wage, share, monthly, setup] = inputs.map(
+    (i) => i.valueAsNumber,
+  );
+  const hours = (visits * seconds) / 3600;
+  const gross = (hours * wage * share) / 100;
+  const saving = Math.round((gross - monthly) * 100) / 100;
+  const cost = setup + 12 * monthly;
+  const net = saving * 12 - setup;
+  const results = [
+    hours.toFixed(1),
+    dollars.format(gross),
+    dollars.format(saving),
+    setup === 0
+      ? "No setup cost"
+      : saving <= 0
+        ? "No payback"
+        : Math.ceil(setup / saving) + " months",
+    cost > 0 ? ((100 * net) / cost).toFixed(1) + "%" : "Undefined",
+  ];
+  el("net").textContent = dollars.format(net);
+  fields.forEach((id, i) => (el(id).textContent = results[i]));
+  const lines = [
+    "Aislepark | Single-site pilot brief",
+    "Planning assumptions in USD. No quote or guarantee.",
+    ...inputs.map((i) => i.labels[0].textContent.trim() + " = " + i.value),
+    "",
+    ...fields.map(
+      (id) =>
+        el(id).previousElementSibling.textContent + " = " + el(id).textContent,
+    ),
+    "First-year net = " + el("net").textContent,
+    "",
+    "Pilot checklist",
+    "1. Agree on privacy notices, access and deletion before recording.",
+    "2. Measure current handling time, labor costs and manual corrections.",
+    "3. Run one lane in observation mode with payments and gate activation disabled.",
+    "4. Compare day and night reads, false matches, rejections and fees with staff records.",
+    "5. Recalculate using measured results and actual equipment quotes. Review emergency procedures with the installer before rollout.",
+  ];
+  link.href =
+    "data:text/plain;charset=utf-8," + encodeURIComponent(lines.join("\n"));
+  link.hidden = false;
+}
+assumptions.oninput = estimate;
+assumptions.onreset = () => setTimeout(estimate, 0);
+assumptions.onsubmit = (e) => e.preventDefault();
+estimate();

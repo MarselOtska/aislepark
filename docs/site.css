@@ -263,3 +263,107 @@ video {
     top: 50%;
   }
 }
+#pilot {
+  padding: clamp(54px, 7vw, 100px) 0;
+}
+.economics,
+.offer {
+  display: grid;
+  align-items: center;
+  gap: 4%;
+}
+.economics {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 36px;
+}
+#assumptions label,
+.results dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 14px;
+}
+#assumptions label {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+#assumptions input {
+  width: 8em;
+  font: inherit;
+  padding: 9px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  text-align: right;
+}
+#assumptions input:invalid {
+  border-color: #e57438;
+}
+#assumptions button {
+  margin-top: 20px;
+  color: inherit;
+  border-color: var(--line);
+}
+.results {
+  background: linear-gradient(135deg, #203a37, #10191d);
+  border-radius: 24px;
+  padding: clamp(20px, 3vw, 42px);
+  color: white;
+  min-width: 0;
+}
+.results small {
+  color: #d6ff28;
+}
+.results strong {
+  display: block;
+  font-size: clamp(32px, 4vw, 60px);
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+.results dl {
+  margin: 24px 0 32px;
+}
+.results dt {
+  color: #ccd7d7;
+}
+.results dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  max-width: 14ch;
+}
+.results a:not([hidden]) {
+  display: inline-block;
+}
+#pilot .fine {
+  font-size: 14px;
+  max-width: 85ch;
+  margin: 28px 0 50px;
+}
+.offer {
+  grid-template-columns: 1fr 2.4fr 1fr;
+  border-top: 1px solid var(--line);
+  padding: 22px 0;
+}
+.offer a {
+  color: var(--lime);
+  text-align: right;
+}
+@media (max-width: 800px) {
+  .economics,
+  .offer {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .offer a {
+    text-align: left;
+  }
+  #assumptions input {
+    width: 6.5em;
+  }
+  .results dl {
+    font-size: 14px;
+  }
+}

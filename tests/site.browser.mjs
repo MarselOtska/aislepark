@@ -44,6 +44,22 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    const value = (id) => page.locator("#" + id).textContent();
+    assert.equal(await value("net"), "-$600.00");
+    assert.equal(await value("payback"), "18 months");
+    await page.locator("#realized").fill("0");
+    assert.equal(await value("payback"), "No payback");
+    await page.locator("#setup").fill("0");
+    await page.locator("#monthly").fill("0");
+    assert.equal(await value("roi"), "Undefined");
+    await page.locator("#visits").fill("-1");
+    assert(await page.locator("#brief").isHidden());
+    await page.getByText("Restore example").click();
+    await page.locator("#brief").waitFor({ state: "visible", timeout: 2000 });
+    assert.match(
+      decodeURIComponent(await page.locator("#brief").getAttribute("href")),
+      /First-year net = -\$600.00/,
+    );
     assert.deepEqual(errors, []);
     console.log(width, "passed");
     await page.close();
